@@ -72,7 +72,7 @@ update_and_push(){
 # ── سرور ──
 start_server(){
   log "▶️ سرور…"
-  node server.js >> "$SERVER_LOG" 2>&1 &
+  node start.js >> "$SERVER_LOG" 2>&1 &
   echo $! > logs/server.pid
 }
 
@@ -138,7 +138,7 @@ while true; do
   # سرور
   if ! server_alive; then
     log "⚠️ سرور پاسخ نداد — ری‌استارت"
-    pkill -f "node server.js" 2>/dev/null; sleep 1
+    pkill -f "node start.js" 2>/dev/null; sleep 1
     start_server; sleep 3
   fi
 

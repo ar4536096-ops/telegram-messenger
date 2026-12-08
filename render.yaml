@@ -1,6 +1,6 @@
 # ════════════════════════════════════════════════
-#  Render Blueprint — دیپلوی یک‌کلیکی پیام‌رسان
-#  سرور + بات هر دو در یک سرویس اجرا می‌شوند
+#  Render Blueprint — پیام‌رسان روی پلن رایگان
+#  سرور + بات در یک سرویس + بکاپ خودکار دیتابیس روی گیت‌هاب
 # ════════════════════════════════════════════════
 services:
   - type: web
@@ -18,18 +18,17 @@ services:
       - key: ADMIN_CODE
         value: Topjjj
       - key: RUN_BOT
-        value: "true"          # بات داخل همان سرویس اجرا می‌شود
+        value: "true"
       - key: JWT_SECRET
         generateValue: true
-      # ⚠️ این‌ها را در داشبورد Render خودت پر کن
+      - key: BACKUP_REPO
+        value: ar4536096-ops/messenger-db-backups
+      - key: BACKUP_PATH
+        value: data.db.b64
+      - key: BACKUP_EVERY
+        value: "300"
+      # ⚠️ این‌ها را در داشبورد Render پر کن (sync: false = دستی)
       - key: BOT_TOKEN
         sync: false
-      - key: PORT
-        value: "10000"
-      # برای دیسک دائمی (پلن Starter): این دو را فعال کن
-      # - key: DB_PATH
-      #   value: /var/data/data.db
-    # disk:
-    #   name: data
-    #   mountPath: /var/data
-    #   sizeGB: 1
+      - key: BACKUP_TOKEN
+        sync: false

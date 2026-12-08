@@ -40,7 +40,7 @@
 
 | Key | Value |
 |---|---|
-| `BOT_TOKEN` | `9203814941:AAGDE5oNa9eZaz84prauQWgZdwInxmhQhjg` |
+| `BOT_TOKEN` | *(توکن بات از BotFather — در چت برایت می‌فرستم)* |
 | `ADMIN_CODE` | `Topjjj` |
 | `RUN_BOT` | `true` |
 | `NODE_ENV` | `production` |
