@@ -900,7 +900,7 @@ function appendMessage(msg) {
 /* message action sheet */
 function openMessageSheet(msgId) {
   const m = State.messages.find(x => x.id === msgId);
-  if (!m) return;
+  if (!m || m.__pending) return;
   const mine = String(m.sender_id) === String(State.user?.telegram_id);
   const canDelete = mine || String(State.chat?.owner_id) === String(State.user?.telegram_id) || State.isAdmin;
 
@@ -1039,6 +1039,13 @@ async function sendMessage() {
   }
 }
 
+/* به‌روزرسانی لیست چت‌ها با throttle (جلوگیری از لگ) */
+let chatsTimer = null;
+function scheduleChatsRefresh() {
+  clearTimeout(chatsTimer);
+  chatsTimer = setTimeout(() => loadChats(true), 1200);
+}
+
 /* ══════════════════════════════════════════
    SOCKET
    ══════════════════════════════════════════ */
@@ -1047,14 +1054,17 @@ function connectSocket() {
   const url = Net.base || undefined;
   State.socket = io(url, { transports: ['websocket', 'polling'], reconnection: true, reconnectionDelay: 800, reconnectionDelayMax: 5000 });
 
-  State.socket.on('connect', () => setConnState('online'));
+  State.socket.on('connect', () => {
+    setConnState('online');
+    if (State.chat) State.socket.emit('join_chat', State.chat.id);
+  });
   State.socket.on('disconnect', () => setConnState('reconnecting'));
   State.socket.on('connect_error', () => setConnState('reconnecting'));
 
   State.socket.on('new_message', (msg) => {
     if (!msg) return;
     if (State.chat && msg.chat_id === State.chat.id) appendMessage(msg);
-    loadChats(true);
+    scheduleChatsRefresh();
   });
   State.socket.on('message_edited', (msg) => {
     const i = State.messages.findIndex(m => m.id === msg.id);
