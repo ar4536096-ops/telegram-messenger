@@ -78,35 +78,43 @@ c "۳/۴ ساختن آدرس عمومی"
 ARCH=$(uname -m)
 if [ "$ARCH" = "aarch64" ] || [ "$ARCH" = "arm64" ]; then CF=cloudflared-linux-arm64; else CF=cloudflared-linux-amd64; fi
 
-CF_URL="https://github.com/cloudflare/cloudflared/releases/latest/download/$CF"
-
-install_cf() {
+# اولویت ۱: نسخه نصب‌شده با pkg  |  اولویت ۲: فایل دانلودی در خونه
+CF_BIN=""
+if command -v cloudflared >/dev/null 2>&1 && cloudflared --version >/dev/null 2>&1; then
+  CF_BIN="cloudflared"
+  ok "cloudflared از مخزن Termux: $(cloudflared --version 2>/dev/null | head -1)"
+elif [ -f "$HOME/cloudflared" ] && [ -x "$HOME/cloudflared" ] && "$HOME/cloudflared" --version >/dev/null 2>&1; then
+  CF_BIN="$HOME/cloudflared"
+  ok "cloudflared آماده است"
+else
+  CF_URL="https://github.com/cloudflare/cloudflared/releases/latest/download/$CF"
   rm -rf "$HOME/cloudflared"
-  curl -L --retry 3 --retry-delay 2 --connect-timeout 20 -o "$HOME/cloudflared" "$CF_URL" 2>/dev/null
+  echo "دانلود cloudflared…"
+  curl -L --retry 2 --connect-timeout 20 -o "$HOME/cloudflared" "$CF_URL" 2>/dev/null
   chmod +x "$HOME/cloudflared" 2>/dev/null
-  SIZE=$(stat -c %s "$HOME/cloudflared" 2>/dev/null || echo 0)
-  [ "$SIZE" -gt 1000000 ] && "$HOME/cloudflared" --version >/dev/null 2>&1
-}
-
-if [ -d "$HOME/cloudflared" ] || [ ! -x "$HOME/cloudflared" ] || ! "$HOME/cloudflared" --version >/dev/null 2>&1; then
-  echo "دانلود cloudflared ($ARCH)…"
-  if ! install_cf; then
-    echo "تلاش دوم…"
-    sleep 2
-    if ! install_cf; then
-      echo "❌ دانلود cloudflared نشد (احتمالاً فیلترینگ)."
-      echo "   این را بزن و بعد دوباره اسکریپت را اجرا کن:"
+  if [ -f "$HOME/cloudflared" ] && "$HOME/cloudflared" --version >/dev/null 2>&1; then
+    CF_BIN="$HOME/cloudflared"
+    ok "cloudflared دانلود شد"
+  else
+    rm -rf "$HOME/cloudflared"
+    warn "دانلود از گیت‌هاب بسته است — نصب از مخزن Termux…"
+    pkg install -y cloudflared >/dev/null 2>&1 || true
+    if command -v cloudflared >/dev/null 2>&1; then
+      CF_BIN="cloudflared"
+      ok "cloudflared نصب شد: $(cloudflared --version 2>/dev/null | head -1)"
+    else
+      echo "❌ cloudflared نصب نشد. این را دستی بزن:"
       echo "   pkg install -y cloudflared"
+      echo "   سپس: bash ~/telegram-messenger/scripts/termux-run.sh"
       exit 1
     fi
   fi
 fi
-ok "cloudflared آماده است ($("$HOME/cloudflared" --version 2>/dev/null | head -1))"
 
 pkill -f "cloudflared tunnel" 2>/dev/null || true
 sleep 1
 : > "$HOME/tunnel.log"
-nohup "$HOME/cloudflared" tunnel --url http://localhost:3000 --no-autoupdate --protocol http2 > "$HOME/tunnel.log" 2>&1 &
+nohup $CF_BIN tunnel --url http://localhost:3000 --no-autoupdate --protocol http2 > "$HOME/tunnel.log" 2>&1 &
 echo $! > "$HOME/tunnel.pid"
 
 c "۴/۴ منتظر آدرس…"
