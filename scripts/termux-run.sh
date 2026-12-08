@@ -25,10 +25,12 @@ if [ "${1:-}" != "--no-pull" ]; then
     git pull --quiet >/dev/null 2>&1 || true
     AFTER=$(git rev-parse --short HEAD 2>/dev/null || echo none)
     ok "کد: $AFTER"
-    if [ "$BEFORE" != "$AFTER" ]; then
+    if [ "$BEFORE" != "$AFTER" ] && [ -f "$0" ]; then
       echo "↻ اجرای مجدد با کد جدید…"
       exec bash "$0" --no-pull
     fi
+    # اگر با «bash -c "$(curl ...)"» اجرا شده باشیم، $0 فایل نیست
+    # و نیازی به اجرای مجدد نداریم (کد از قبل تازه است)
   else
     warn "این پوشه ریپوی گیت نیست"
   fi
