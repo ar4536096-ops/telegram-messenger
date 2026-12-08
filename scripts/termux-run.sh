@@ -15,6 +15,14 @@ cd "$APP_DIR" 2>/dev/null || { echo "❌ پوشه پروژه نیست — اول
 # ── ۱. هوشیار نگه داشتن گوشی ──
 termux-wake-lock 2>/dev/null || true
 
+# ── ۱.۵ بروزرسانی کد ──
+c "۰/۴ بروزرسانی کد پروژه"
+if [ -d .git ]; then
+  git pull --quiet 2>&1 | tail -2 && ok "کد بروز شد ($(git rev-parse --short HEAD))"
+else
+  warn "این پوشه ریپوی گیت نیست"
+fi
+
 # ── ۲. بررسی دیتابیس ──
 c "۱/۴ بررسی نصب پکیج‌ها"
 if node -e "require('./lib/sqlite')" 2>/dev/null; then
