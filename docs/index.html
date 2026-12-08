@@ -2,232 +2,341 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>پیام‌رسان</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app">
-  <!-- Loading -->
-  <div id="loading" class="screen active">
-    <div class="loader">
-      <div class="loader-icon">💬</div>
-      <div class="loader-text">در حال بارگذاری...</div>
-      <div class="loader-bar"><div class="loader-progress"></div></div>
-    </div>
+
+<!-- ══════════ SVG ICON SPRITE ══════════ -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.7 3.3a1 1 0 0 0-1.05-.22L3.4 9.9c-.8.3-.78 1.44.03 1.7l3.9 1.24 1.5 4.8c.22.7 1.14.9 1.63.34l2-2.28 3.9 2.9c.6.44 1.45.13 1.63-.6l3.3-13.3a1 1 0 0 0-.5-1.1ZM9.4 13.2l8.1-5.4-6.4 6.4-.36 2.2-1.34-3.2Z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.4-8 5.4 0 .9.7 1.6 1.6 1.6h12.8c.9 0 1.6-.7 1.6-1.6 0-3-3.6-5.4-8-5.4Z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 13c.04-.33.06-.66.06-1s-.02-.67-.06-1l2-1.55a.5.5 0 0 0 .12-.64l-1.9-3.3a.5.5 0 0 0-.6-.22l-2.35.95a7.5 7.5 0 0 0-1.73-1l-.36-2.5A.5.5 0 0 0 14.1 2h-4.2a.5.5 0 0 0-.5.42l-.35 2.5c-.63.26-1.2.6-1.74 1l-2.35-.94a.5.5 0 0 0-.6.22l-1.9 3.3a.5.5 0 0 0 .12.64L4.6 11c-.04.33-.06.66-.06 1s.02.67.06 1l-2 1.55a.5.5 0 0 0-.12.64l1.9 3.3c.13.22.4.31.6.22l2.35-.95c.54.42 1.11.76 1.74 1l.35 2.5c.04.24.25.42.5.42h4.2c.25 0 .46-.18.5-.42l.35-2.5c.63-.25 1.2-.6 1.73-1l2.35.95c.2.09.47 0 .6-.22l1.9-3.3a.5.5 0 0 0-.12-.64L19.4 13Z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm3.9 6.1-2.3 6a1.5 1.5 0 0 1-.9.9l-6 2.3 2.3-6a1.5 1.5 0 0 1 .9-.9l6-2.3Z" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-4 16-4-6-8-2Z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-4.5 4 3.2 3-2.4 4 3.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-poll" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></symbol>
+  <symbol id="i-verified" viewBox="0 0 24 24"><path d="M12 2.5l2.3 1.7 2.8-.3 1 2.7 2.4 1.6-.9 2.7.9 2.7-2.4 1.6-1 2.7-2.8-.3L12 21.5l-2.3-1.7-2.8.3-1-2.7L3.5 15.8l.9-2.7-.9-2.7 2.4-1.6 1-2.7 2.8.3L12 2.5Z" fill="currentColor"/><path d="m8.4 12.3 2.4 2.4 4.8-4.8" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 8h16l-1.2 11.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8L4 8Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8a3.5 3.5 0 1 1 7 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8.5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 13h18M12 8.5V21" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.5C10.5 4.5 6.5 4 6.5 6.5S10 8.5 12 8.5Zm0 0c1.5-4 5.5-4.5 5.5-2S14 8.5 12 8.5Z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 7.5 7 12l5-7 5 7 4-4.5-2 12H5l-2-12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.3 2.9 7.7 7 9 4.1-1.3 7-4.7 7-9V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12.5 5.5 5.5L20 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 24 24"><path d="M2 3l20 18" stroke="currentColor" stroke-width="2"/><path d="M5 10a12 12 0 0 1 5-2.7M19 10a12 12 0 0 0-3.2-2.2M8.5 14a6.5 6.5 0 0 1 7 0M12 18.5h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.9 13.1A1.5 1.5 0 0 0 8.9 21.5h6.2a1.5 1.5 0 0 0 1.5-1.4L17.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-9.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7 2.8c0 4.9-7 9.2-7 9.2Z"/></symbol>
+  <symbol id="i-forward" viewBox="0 0 24 24"><path d="M14 5l7 7-7 7v-4.5H9A5.5 5.5 0 0 0 3.5 20 7 7 0 0 1 9 9.5h5V5Z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 20c0-3.3 2.9-5.6 6.5-5.6s6.5 2.3 6.5 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16.5 5.2a3.2 3.2 0 0 1 0 6M18 14.8c2.1.6 3.5 2.3 3.5 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M4 10v4l12 5V5L4 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 8.5a3.5 3.5 0 0 1 0 7M7 15v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.7 0 2.5-1.2 2.5-2.3 0-2 1.6-2.2 3.2-2.2 1.8 0 3.3-1.3 3.3-3.4C21 7.2 17 3 12 3Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10 8l-4 4 4 4M6 12h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.6v.1" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9v4l2.5 2M9 2h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-story" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 3"/><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7L11.4 6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7.5a4 4 0 1 1 8 0V10" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</svg>
+
+<!-- ══════════ SPLASH ══════════ -->
+<div id="splash" class="screen active splash">
+  <div class="splash-logo">
+    <svg viewBox="0 0 24 24" fill="#fff" width="34" height="34"><use href="#i-chat"/></svg>
   </div>
+  <div class="splash-title">پیام‌رسان</div>
+  <div class="spinner light"></div>
+</div>
 
-  <!-- Onboarding -->
-  <div id="onboarding" class="screen">
-    <div class="onboarding-container">
-      <div class="onboarding-header">
-        <div class="logo">💬</div>
-        <h1>پیام‌رسان</h1>
-        <p>به پیام‌رسان حرفه‌ای خوش آمدید</p>
+<!-- ══════════ ONBOARDING ══════════ -->
+<div id="onboarding" class="screen onboarding">
+  <div class="ob-scroll">
+    <div class="ob-hero">
+      <div class="ob-logo">
+        <svg viewBox="0 0 24 24" fill="#fff" width="30" height="30"><use href="#i-chat"/></svg>
       </div>
-      
-      <div class="onboarding-form">
-        <div class="avatar-upload" id="avatarUpload">
-          <img id="avatarPreview" src="" alt="" style="display:none">
-          <div id="avatarPlaceholder" class="avatar-placeholder">
-            <span>📷</span>
-            <small>افزودن عکس</small>
-          </div>
-          <input type="file" id="photoInput" accept="image/*" style="display:none">
-        </div>
-        <button class="btn btn-ghost btn-sm" id="skipPhotoBtn">رد کردن عکس</button>
+      <h1>خوش آمدید 👋</h1>
+      <p>برای ساخت حساب، اطلاعات زیر را کامل کنید</p>
+    </div>
 
-        <div class="input-group">
-          <label>آیدی تلگرام *</label>
-          <input type="text" id="telegramIdInput" placeholder="مثال: 123456789" inputmode="numeric">
-        </div>
+    <button class="avatar-picker" id="avatarPicker" type="button" aria-label="انتخاب عکس">
+      <img id="avatarPreview" class="hidden" alt="">
+      <div id="avatarPlaceholder" class="avatar-empty">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><use href="#i-image"/></svg>
+        <span>افزودن عکس</span>
+      </div>
+      <div class="avatar-edit-badge">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><use href="#i-pencil"/></svg>
+      </div>
+    </button>
+    <input type="file" id="photoInput" accept="image/*" hidden>
 
-        <div class="input-group">
-          <label>نام شما *</label>
-          <input type="text" id="nameInput" placeholder="نام نمایشی">
-        </div>
+    <div class="field">
+      <label for="telegramIdInput">آیدی تلگرام</label>
+      <div class="input-wrap">
+        <span class="input-prefix">@</span>
+        <input id="telegramIdInput" inputmode="numeric" autocomplete="off" placeholder="123456789" dir="ltr">
+      </div>
+      <div class="field-hint" id="tgHint">آیدی عددی تلگرام شما به‌طور خودکار پر می‌شود</div>
+    </div>
 
-        <div class="input-group">
-          <label>کد دعوت (اختیاری)</label>
-          <input type="text" id="referralInput" placeholder="کد دعوت دوست">
-        </div>
-
-        <button class="btn btn-primary btn-large" id="registerBtn">ساخت حساب ✨</button>
-        <p class="hint">با ساخت حساب، قوانین را می‌پذیرید</p>
+    <div class="field">
+      <label for="nameInput">نام نمایشی</label>
+      <div class="input-wrap">
+        <input id="nameInput" autocomplete="name" placeholder="مثلاً علی" maxlength="32">
       </div>
     </div>
-  </div>
 
-  <!-- Main App -->
-  <div id="mainApp" class="screen">
-    <!-- Header -->
-    <header class="app-header">
-      <div class="header-content">
-        <div class="header-user" id="headerUser">
-          <img id="headerAvatar" src="" alt="">
-          <div class="header-info">
-            <span id="headerName">کاربر</span>
-            <span id="headerStatus" class="status">آنلاین</span>
+    <div class="field">
+      <label for="referralInput">کد دعوت <span class="muted">(اختیاری)</span></label>
+      <div class="input-wrap">
+        <input id="referralInput" placeholder="کد معرف" maxlength="16" dir="ltr" style="text-align:right">
+      </div>
+    </div>
+
+    <div id="regError" class="inline-error hidden"></div>
+
+    <button class="btn btn-primary btn-lg" id="registerBtn">
+      <span class="btn-label">ساخت حساب</span>
+      <span class="spinner small hidden"></span>
+    </button>
+    <button class="btn btn-ghost btn-sm" id="skipPhotoBtn">رد کردن عکس</button>
+
+    <p class="ob-terms">با ساخت حساب، قوانین و شرایط استفاده را می‌پذیرید.</p>
+  </div>
+</div>
+
+<!-- ══════════ MAIN APP ══════════ -->
+<div id="mainApp" class="screen app">
+  <header class="app-header">
+    <div class="header-inner">
+      <button class="icon-btn" id="searchBtn" aria-label="جستجو">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" style="color:currentColor"><use href="#i-search"/></svg>
+      </button>
+      <div class="header-title" id="headerTitle">پیام‌رسان</div>
+      <button class="header-user" id="headerUser" aria-label="حساب من">
+        <img id="headerAvatar" alt="">
+      </button>
+    </div>
+  </header>
+
+  <!-- ── ACCOUNT ── -->
+  <main class="page" id="page-account">
+    <div class="page-scroll">
+      <section class="profile-card">
+        <div class="profile-top">
+          <div class="profile-avatar-wrap">
+            <img id="profileAvatar" class="profile-avatar" alt="">
+            <span class="profile-tick hidden" id="profileTick">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-verified"/></svg>
+            </span>
+          </div>
+          <div class="profile-meta">
+            <h2 id="profileName">—</h2>
+            <div class="profile-id" id="profileId">@—</div>
+            <p class="profile-bio" id="profileBio">بیوگرافی خود را بنویسید…</p>
           </div>
         </div>
-        <div class="header-actions">
-          <button class="icon-btn" id="searchBtn">🔍</button>
-          <button class="icon-btn" id="newChatBtn">✏️</button>
+        <div class="profile-actions">
+          <button class="btn btn-soft btn-sm" data-act="edit-name">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><use href="#i-pencil"/></svg> ویرایش نام
+          </button>
+          <button class="btn btn-soft btn-sm" data-act="edit-bio">بیوگرافی</button>
+          <button class="btn btn-soft btn-sm" data-act="photo-menu">عکس پروفایل</button>
         </div>
-      </div>
-    </header>
+      </section>
 
-    <!-- Search Bar -->
-    <div id="searchBar" class="search-bar" style="display:none">
-      <input type="text" id="searchInput" placeholder="جستجو در کاربران، گروه‌ها...">
-      <button class="btn btn-ghost" id="closeSearch">بستن</button>
+      <section class="stat-row">
+        <div class="stat"><b id="statChats">0</b><span>چت</span></div>
+        <div class="stat"><b id="statReferrals">0</b><span>دعوت</span></div>
+        <div class="stat"><b id="statGifts">0</b><span>گیفت</span></div>
+      </section>
+
+      <section class="card referral-card">
+        <div class="card-head">
+          <div class="card-title">🎁 دعوت دوستان</div>
+          <span class="pill">۵ دعوت = چنل</span>
+        </div>
+        <p class="card-desc">با کد دعوت خودت دوستات رو بیار. با ۵ دعوت ساخت چنل و با ۲ دعوت استوری باز می‌شه.</p>
+        <div class="code-row">
+          <code id="myReferralCode">—</code>
+          <button class="btn btn-soft btn-sm" id="copyReferral">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><use href="#i-copy"/></svg> کپی
+          </button>
+        </div>
+        <button class="btn btn-soft btn-sm full" id="shareReferral">اشتراک‌گذاری لینک دعوت</button>
+      </section>
+
+      <section class="card" id="giftsCard">
+        <div class="card-head"><div class="card-title">🏆 گیفت‌های من</div></div>
+        <div id="profileGifts" class="gift-list"><span class="muted small">هنوز گیفتی نداری</span></div>
+      </section>
+
+      <section class="list-card">
+        <button class="list-row" data-act="shop"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><use href="#i-shop"/></svg><span>فروشگاه</span><i>›</i></button>
+        <button class="list-row" data-act="buy-tick"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><use href="#i-verified"/></svg><span>خرید تیک آبی</span><i>‹ 0.10 TON</i></button>
+        <button class="list-row" data-act="buy-golden"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#i-crown"/></svg><span>نام طلایی</span><i>0.60 TON</i></button>
+        <button class="list-row" data-act="create-group"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><use href="#i-users"/></svg><span>ساخت گروه</span><i>›</i></button>
+        <button class="list-row" data-act="create-channel"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><use href="#i-megaphone"/></svg><span>ساخت چنل</span><i>›</i></button>
+      </section>
+    </div>
+  </main>
+
+  <!-- ── MESSAGES ── -->
+  <main class="page" id="page-messages">
+    <div class="search-panel hidden" id="searchPanel">
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><use href="#i-search"/></svg>
+        <input id="searchInput" placeholder="جستجوی نام، آیدی یا لینک…" autocomplete="off">
+        <button class="icon-btn sm" id="closeSearch"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-close"/></svg></button>
+      </div>
       <div id="searchResults" class="search-results"></div>
     </div>
-
-    <!-- Pages -->
-    <main class="pages">
-      <!-- Account Page -->
-      <section id="page-account" class="page active">
-        <div class="profile-card">
-          <div class="profile-cover"></div>
-          <div class="profile-avatar-wrap">
-            <img id="profileAvatar" src="" alt="">
-            <button class="edit-avatar-btn" id="editAvatarBtn">📷</button>
-          </div>
-          <h2 id="profileName">نام کاربر</h2>
-          <p id="profileId" class="profile-id">@id</p>
-          <p id="profileBio" class="profile-bio">بیوگرافی</p>
-          <div id="profileGifts" class="profile-gifts"></div>
-          <div class="profile-stats">
-            <div class="stat"><span id="statChats">0</span><label>چت</label></div>
-            <div class="stat"><span id="statReferrals">0</span><label>دعوت</label></div>
-            <div class="stat"><span id="statGifts">0</span><label>گیفت</label></div>
-          </div>
-          <div class="referral-box">
-            <label>کد دعوت شما</label>
-            <div class="referral-code">
-              <code id="myReferralCode">------</code>
-              <button class="btn btn-sm" id="copyReferral">کپی</button>
-            </div>
-            <small>برای ساخت چنل ۵ دعوت و برای استوری ۲ دعوت لازم است</small>
-          </div>
-        </div>
-
-        <div class="menu-list">
-          <button class="menu-item" data-action="edit-profile">👤 ویرایش پروفایل <span>›</span></button>
-          <button class="menu-item" data-action="my-gifts">🎁 گیفت‌های من <span>›</span></button>
-          <button class="menu-item" data-action="shop">🛍️ فروشگاه <span>›</span></button>
-          <button class="menu-item" data-action="premium">👑 پریمیوم و تیک آبی <span>›</span></button>
-        </div>
-      </section>
-
-      <!-- Messages Page -->
-      <section id="page-messages" class="page">
-        <div class="chats-header">
-          <h3>پیام‌ها</h3>
-          <div class="chats-actions">
-            <button class="btn btn-sm" id="createGroupBtn">+ گروه</button>
-            <button class="btn btn-sm" id="createChannelBtn">+ چنل</button>
-          </div>
-        </div>
-        <div id="chatList" class="chat-list"></div>
-      </section>
-
-      <!-- Settings Page -->
-      <section id="page-settings" class="page">
-        <h3 class="page-title">تنظیمات</h3>
-        <div class="settings-group">
-          <label class="group-label">پروفایل</label>
-          <button class="menu-item" data-action="edit-name">✏️ ویرایش نام</button>
-          <button class="menu-item" data-action="edit-bio">📝 ویرایش بیوگرافی</button>
-          <button class="menu-item" data-action="change-photo">🖼️ تغییر عکس</button>
-          <button class="menu-item" data-action="delete-photo">🗑️ حذف عکس</button>
-        </div>
-        <div class="settings-group">
-          <label class="group-label">ظاهر</label>
-          <button class="menu-item" data-action="chat-bg">🎨 پس‌زمینه چت</button>
-          <div class="bg-options" id="bgOptions">
-            <button class="bg-option active" data-bg="default">پیش‌فرض</button>
-            <button class="bg-option" data-bg="dark">تیره</button>
-            <button class="bg-option" data-bg="light">روشن</button>
-            <button class="bg-option" data-bg="gradient">گرادیان</button>
-            <button class="bg-option" data-bg="nature">طبیعت</button>
-          </div>
-        </div>
-        <div class="settings-group">
-          <label class="group-label">خرید</label>
-          <button class="menu-item" data-action="buy-tick">✅ خرید تیک آبی (0.10 TON)</button>
-          <button class="menu-item" data-action="buy-golden">👑 نام طلایی (0.60 TON)</button>
-          <button class="menu-item" data-action="buy-gift">🎁 خرید گیفت</button>
-        </div>
-        <div class="settings-group danger">
-          <button class="menu-item danger" data-action="delete-account">🗑️ حذف حساب کاربری</button>
-        </div>
-      </section>
-
-      <!-- Explore Page -->
-      <section id="page-explore" class="page">
-        <div class="explore-placeholder">
-          <div class="explore-icon">🧭</div>
-          <h3>اکسپلور</h3>
-          <p>در حال ساخت می باشد دوست عزیز ✨</p>
-          <small>در آپدیت‌های بعدی فعال می‌شود</small>
-        </div>
-      </section>
-    </main>
-
-    <!-- Bottom Nav -->
-    <nav class="bottom-nav">
-      <button class="nav-item active" data-page="account"><span class="nav-icon">👤</span><span>حساب</span></button>
-      <button class="nav-item" data-page="messages"><span class="nav-icon">💬</span><span>پیام‌ها</span></button>
-      <button class="nav-item" data-page="settings"><span class="nav-icon">⚙️</span><span>تنظیمات</span></button>
-      <button class="nav-item" data-page="explore"><span class="nav-icon">🧭</span><span>اکسپلور</span></button>
-    </nav>
-  </div>
-
-  <!-- Chat View -->
-  <div id="chatView" class="screen chat-screen">
-    <header class="chat-header">
-      <button class="icon-btn" id="backBtn">‹</button>
-      <div class="chat-header-info" id="chatHeaderInfo">
-        <img id="chatAvatar" src="" alt="">
-        <div>
-          <div id="chatTitle">چت</div>
-          <div id="chatSubtitle" class="chat-subtitle">آنلاین</div>
-        </div>
+    <div class="chat-list-head">
+      <span>گفتگوها</span>
+      <div class="head-actions">
+        <button class="icon-btn sm" id="newGroupBtn" aria-label="گروه جدید"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-plus"/></svg></button>
       </div>
-      <button class="icon-btn" id="chatMenuBtn">⋮</button>
-    </header>
-
-    <div id="chatMessages" class="chat-messages"></div>
-
-    <div class="chat-input-area">
-      <button class="icon-btn" id="attachBtn">📎</button>
-      <input type="file" id="chatPhotoInput" accept="image/*" style="display:none">
-      <textarea id="messageInput" placeholder="پیام بنویسید..." rows="1"></textarea>
-      <button class="icon-btn" id="pollBtn">📊</button>
-      <button class="send-btn" id="sendBtn">➤</button>
     </div>
-  </div>
+    <div class="chat-list" id="chatList"></div>
+  </main>
 
-  <!-- Modals -->
-  <div id="modalOverlay" class="modal-overlay" style="display:none">
-    <div class="modal" id="modalContent"></div>
-  </div>
+  <!-- ── SETTINGS ── -->
+  <main class="page" id="page-settings">
+    <div class="page-scroll">
+      <h2 class="page-h1">تنظیمات</h2>
 
-  <!-- Toast -->
-  <div id="toast" class="toast" style="display:none"></div>
+      <div class="section-label">پروفایل</div>
+      <section class="list-card">
+        <button class="list-row" data-act="edit-name"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><use href="#i-pencil"/></svg><span>تغییر نام</span><i>›</i></button>
+        <button class="list-row" data-act="edit-bio"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><use href="#i-info"/></svg><span>بیوگرافی</span><i>›</i></button>
+        <button class="list-row" data-act="change-photo"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><use href="#i-image"/></svg><span>تغییر عکس</span><i>›</i></button>
+        <button class="list-row" data-act="delete-photo"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><use href="#i-trash"/></svg><span>حذف عکس</span><i>›</i></button>
+      </section>
 
-  <!-- Error Toast -->
-  <div id="errorToast" class="error-toast" style="display:none">
-    <span>⚠️</span>
-    <div>
-      <strong>اتصال قطع شد</strong>
-      <small>لطفاً اینترنت خود را بررسی کنید</small>
+      <div class="section-label">ظاهر</div>
+      <section class="card">
+        <div class="card-head"><div class="card-title">🎨 پس‌زمینه چت</div></div>
+        <div class="bg-grid" id="bgGrid">
+          <button class="bg-swatch" data-bg="default" style="--c1:#f5f6fa;--c2:#e8ecf5"></button>
+          <button class="bg-swatch" data-bg="sunset" style="--c1:#ffe7d1;--c2:#ffd0e0"></button>
+          <button class="bg-swatch" data-bg="ocean" style="--c1:#d9ecff;--c2:#cfe0ff"></button>
+          <button class="bg-swatch" data-bg="forest" style="--c1:#dff3e4;--c2:#cdeedb"></button>
+          <button class="bg-swatch" data-bg="night" style="--c1:#2b2f3a;--c2:#1c1f27"></button>
+        </div>
+      </section>
+
+      <div class="section-label">پشتیبانی و اطلاعات</div>
+      <section class="list-card">
+        <button class="list-row" data-act="open-support"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><use href="#i-shield"/></svg><span>پشتیبانی</span><i>›</i></button>
+        <button class="list-row" data-act="about"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><use href="#i-info"/></svg><span>درباره اپ</span><i>v1.0.0</i></button>
+      </section>
+
+      <section class="list-card danger-card">
+        <button class="list-row danger" data-act="logout"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><use href="#i-logout"/></svg><span>خروج از حساب</span><i>›</i></button>
+        <button class="list-row danger" data-act="delete-account"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><use href="#i-trash"/></svg><span>حذف حساب</span><i>›</i></button>
+      </section>
+      <p class="version-note">پیام‌رسان • ساخته‌شده با ❤️</p>
     </div>
+  </main>
+
+  <!-- ── EXPLORE ── -->
+  <main class="page" id="page-explore">
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#i-compass"/></svg>
+      </div>
+      <h2>در حال ساخت می باشد دوست عزیز</h2>
+      <p>این بخش به‌زودی با محتوای جدید فعال می‌شود ✨</p>
+    </div>
+  </main>
+
+  <!-- ── BOTTOM NAV ── -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" data-page="account">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><use href="#i-user"/></svg>
+      <span>حساب</span>
+    </button>
+    <button class="tab" data-page="messages">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><use href="#i-chat"/></svg>
+      <span>پیام‌ها</span>
+      <em class="tab-badge hidden" id="unreadBadge">0</em>
+    </button>
+    <button class="tab" data-page="settings">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"><use href="#i-settings"/></svg>
+      <span>تنظیمات</span>
+    </button>
+    <button class="tab" data-page="explore">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor"><use href="#i-compass"/></svg>
+      <span>اکسپلور</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ══════════ CHAT VIEW ══════════ -->
+<div id="chatView" class="screen chat-view">
+  <header class="chat-header">
+    <button class="icon-btn" id="backBtn" aria-label="بازگشت">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" style="color:currentColor"><use href="#i-back"/></svg>
+    </button>
+    <img id="chatAvatar" class="chat-avatar" alt="">
+    <div class="chat-head-text">
+      <div class="chat-title" id="chatTitle">—</div>
+      <div class="chat-sub" id="chatSubtitle">—</div>
+    </div>
+    <button class="icon-btn" id="chatMenuBtn" aria-label="منو">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-more"/></svg>
+    </button>
+  </header>
+
+  <div class="chat-messages" id="chatMessages"></div>
+
+  <div class="composer" id="composer">
+    <button class="icon-btn composer-btn" id="attachBtn" aria-label="عکس">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" style="color:currentColor"><use href="#i-image"/></svg>
+    </button>
+    <button class="icon-btn composer-btn" id="pollBtn" aria-label="نظرسنجی">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"><use href="#i-poll"/></svg>
+    </button>
+    <textarea id="messageInput" rows="1" placeholder="پیام…" autocomplete="off"></textarea>
+    <button class="send-btn" id="sendBtn" aria-label="ارسال" disabled>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="transform:scaleX(-1)"><use href="#i-send"/></svg>
+    </button>
+    <input type="file" id="chatPhotoInput" accept="image/*" hidden>
   </div>
+</div>
+
+<!-- ══════════ SHEET / MODAL ══════════ -->
+<div id="sheetOverlay" class="sheet-overlay">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-grabber"></div>
+    <div id="sheetContent"></div>
+  </div>
+</div>
+
+<!-- ══════════ TOASTS / BANNERS ══════════ -->
+<div id="toasts" class="toasts"></div>
+
+<div id="offlineBanner" class="offline-banner hidden">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#i-offline"/></svg>
+  <span id="offlineText">اتصال اینترنت برقرار نیست</span>
+  <button id="retryBtn" class="retry-btn">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-refresh"/></svg>
+    تلاش دوباره
+  </button>
 </div>
 
 <script src="config.js"></script>
