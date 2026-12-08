@@ -23,18 +23,33 @@ else
   warn "این پوشه ریپوی گیت نیست"
 fi
 
-# ── ۲. بررسی دیتابیس ──
+# ── ۲. بررسی نصب پکیج‌ها ──
 c "۱/۴ بررسی نصب پکیج‌ها"
+NEED_INSTALL=0
+[ -d node_modules ] || NEED_INSTALL=1
+for m in express socket.io dotenv telegraf cors; do
+  [ -d "node_modules/$m" ] || NEED_INSTALL=1
+done
+
+if [ "$NEED_INSTALL" = "1" ]; then
+  warn "نصب پکیج‌ها (۲ تا ۴ دقیقه) — صبر کن…"
+  npm install --omit=optional --no-audit --no-fund --loglevel=error 2>&1 | tail -6
+fi
+
+if node -e "require('dotenv');require('express');require('socket.io')" 2>/dev/null; then
+  ok "پکیج‌ها آماده‌اند"
+else
+  echo "❌ نصب پکیج‌ها ناقص است. این را بزن و خروجی را بفرست:"
+  echo "   cd ~/telegram-messenger && npm install --omit=optional --no-audit --no-fund"
+  exit 1
+fi
+
 if node -e "require('./lib/sqlite')" 2>/dev/null; then
   ok "دیتابیس آماده است ($(node -e "console.log(require('./lib/sqlite').engine)"))"
 else
-  warn "نصب پکیج‌ها…"
-  npm install --omit=optional --no-audit --no-fund 2>&1 | tail -4
-  if node -e "require('./lib/sqlite')" 2>/dev/null; then ok "آماده شد"; else
-    echo "❌ مشکل دیتابیس — این را بزن و نتیجه را بفرست:"
-    node -e "require('./lib/sqlite')" 2>&1 | tail -12
-    exit 1
-  fi
+  echo "❌ مشکل دیتابیس — این را بزن و نتیجه را بفرست:"
+  node -e "require('./lib/sqlite')" 2>&1 | tail -12
+  exit 1
 fi
 
 # ── ۳. روشن کردن سرور ──
