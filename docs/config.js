@@ -1,9 +1,11 @@
 // ⚙️ آدرس سرور (بک‌اند) پیام‌رسان
-//
-// ▸ اگر فرانت و بک روی یک دامنه‌اند (مثلاً هر دو روی Render)، خالی بگذارید: ''
-// ▸ اگر فرانت روی GitHub Pages است، آدرس بک‌اند را اینجا بگذارید (بدون اسلش آخر)
+// ▸ اگر فرانت و بک روی یک دامنه‌اند (مثلاً هر دو روی Render)، آرایه را خالی بگذارید: []
+// ▸ فرانت روی GitHub Pages است، پس آدرس بک‌اند اینجاست (بدون اسلش آخر)
+// ▸ اولین آدرسی که پاسخ دهد استفاده می‌شود (فallback خودکار)
 
-window.BACKEND_URL = 'https://christina-although-affiliated-directors.trycloudflare.com';
+window.BACKEND_URLS = [
+  'https://smile-duo-inspection-scales.trycloudflare.com'
+];
 
-// برای Render بعد از دیپلوی این خط را جایگزین کنید:
-// window.BACKEND_URL = 'https://telegram-messenger.onrender.com';
+// بعد از دیپلوی روی Render، آدرس خودت را اول لیست اضافه کن:
+// window.BACKEND_URLS.unshift('https://telegram-messenger.onrender.com');
