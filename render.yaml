@@ -1,0 +1,19 @@
+# Render Blueprint - Auto-deploy for Telegram Messenger
+services:
+  - type: web
+    name: telegram-messenger
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: ADMIN_CODE
+        value: Topjjj
+      - key: BOT_TOKEN
+        sync: false  # Set in Render Dashboard
+      - key: JWT_SECRET
+        generateValue: true

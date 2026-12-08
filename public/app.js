@@ -1,5 +1,7 @@
 // Telegram Messenger Mini App - Frontend
-const API = '';
+// Backend URL: empty = same origin. Set window.BACKEND_URL in config.js to use a remote server (e.g. GitHub Pages + Render).
+const BACKEND = (window.BACKEND_URL || '').trim().replace(/\/+$/, '');
+const API = BACKEND;
 let socket = null;
 let currentUser = null;
 let currentChat = null;
@@ -173,7 +175,7 @@ async function loadGifts() {
 
 // Socket
 function initSocket() {
-  socket = io();
+  socket = io(BACKEND || undefined, { transports: ['websocket','polling'] });
   socket.on('connect', () => console.log('Connected'));
   socket.on('disconnect', showError);
   socket.on('new_message', (msg) => {
