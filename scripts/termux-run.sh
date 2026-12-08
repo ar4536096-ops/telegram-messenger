@@ -78,11 +78,30 @@ c "۳/۴ ساختن آدرس عمومی"
 ARCH=$(uname -m)
 if [ "$ARCH" = "aarch64" ] || [ "$ARCH" = "arm64" ]; then CF=cloudflared-linux-arm64; else CF=cloudflared-linux-amd64; fi
 
-if [ ! -x "$HOME/cloudflared" ]; then
+CF_URL="https://github.com/cloudflare/cloudflared/releases/latest/download/$CF"
+
+install_cf() {
+  rm -rf "$HOME/cloudflared"
+  curl -L --retry 3 --retry-delay 2 --connect-timeout 20 -o "$HOME/cloudflared" "$CF_URL" 2>/dev/null
+  chmod +x "$HOME/cloudflared" 2>/dev/null
+  SIZE=$(stat -c %s "$HOME/cloudflared" 2>/dev/null || echo 0)
+  [ "$SIZE" -gt 1000000 ] && "$HOME/cloudflared" --version >/dev/null 2>&1
+}
+
+if [ -d "$HOME/cloudflared" ] || [ ! -x "$HOME/cloudflared" ] || ! "$HOME/cloudflared" --version >/dev/null 2>&1; then
   echo "دانلود cloudflared ($ARCH)…"
-  curl -sL -o "$HOME/cloudflared" "https://github.com/cloudflare/cloudflared/releases/latest/download/$CF"
-  chmod +x "$HOME/cloudflared"
+  if ! install_cf; then
+    echo "تلاش دوم…"
+    sleep 2
+    if ! install_cf; then
+      echo "❌ دانلود cloudflared نشد (احتمالاً فیلترینگ)."
+      echo "   این را بزن و بعد دوباره اسکریپت را اجرا کن:"
+      echo "   pkg install -y cloudflared"
+      exit 1
+    fi
+  fi
 fi
+ok "cloudflared آماده است ($("$HOME/cloudflared" --version 2>/dev/null | head -1))"
 
 pkill -f "cloudflared tunnel" 2>/dev/null || true
 sleep 1
