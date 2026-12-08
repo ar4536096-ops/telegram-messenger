@@ -116,8 +116,26 @@ const Net = (() => {
           return base;
         }
       }
-      // آخری: همان دامنه
-      base = '';
+      // مرحله ۲: خواندن آدرس تازه از backend.json (بدون کش)
+      try {
+        const r = await fetch(`backend.json?ts=${Date.now()}`, { cache: 'no-store' });
+        if (r.ok) {
+          const j = await r.json();
+          const fresh = Array.isArray(j?.urls) ? j.urls : [];
+          for (const url of fresh) {
+            const clean = String(url || '').trim().replace(/\/+$/, '');
+            if (await probe(clean)) {
+              base = clean;
+              localStorage.setItem(LS_KEY, clean);
+              return base;
+            }
+          }
+        }
+      } catch { /* ignored */ }
+
+      // مرحله ۳: همان دامنه
+      if (await probe('')) { base = ''; localStorage.setItem(LS_KEY, ''); return base; }
+
       throw new AppError('اتصال به سرور برقرار نشد. اینترنت خود را بررسی کنید.', 'NO_BACKEND');
     })().finally(() => { resolving = null; });
 
@@ -494,11 +512,18 @@ async function boot() {
 
   // splash → تصمیم
   const savedUid = localStorage.getItem('pm_uid');
+  const tgu = tgUser();
   try {
     await Net.resolve();
+    // ۱) حساب ذخیره‌شده در همین دستگاه
     if (savedUid) {
       const ok = await tryRestore(savedUid);
       if (ok) { startApp(); return; }
+    }
+    // ۲) ورود خودکار با هویت تلگرام (اگر قبلاً ثبت‌نام کرده باشد)
+    if (tgu?.id) {
+      const ok = await tryRestore(tgu.id);
+      if (ok) { localStorage.setItem('pm_uid', tgu.id); startApp(); return; }
     }
     showScreen('onboarding');
     initOnboarding();

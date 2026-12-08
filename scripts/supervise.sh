@@ -58,9 +58,10 @@ update_and_push(){
 
   log "🔗 آدرس جدید تونل: $url"
   write_config "$url"
+  printf '{"urls":["%s"],"updated":"%s"}\n' "$url" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$ROOT/docs/backend.json"
 
   if [ -n "$GIT_PUSH_TOKEN" ]; then
-    git add docs/config.js 2>/dev/null
+    git add docs/config.js docs/backend.json 2>/dev/null
     git -c user.email=bot@local -c user.name=supervisor commit -q -m "🔗 auto: backend url -> $url" 2>/dev/null
     git push "https://$GIT_PUSH_TOKEN@github.com/${GITHUB_REPO:-ar4536096-ops/telegram-messenger}.git" HEAD:main -q 2>/dev/null \
       && log "☁️ config روی GitHub پوش شد" \
