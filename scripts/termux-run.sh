@@ -17,14 +17,14 @@ termux-wake-lock 2>/dev/null || true
 
 # ── ۲. بررسی دیتابیس ──
 c "۱/۴ بررسی نصب پکیج‌ها"
-if node -e "require('better-sqlite3')" 2>/dev/null; then
-  ok "better-sqlite3 سالم است"
+if node -e "require('./lib/sqlite')" 2>/dev/null; then
+  ok "دیتابیس آماده است ($(node -e "console.log(require('./lib/sqlite').engine)"))"
 else
-  warn "کامپایل better-sqlite3 (۳ تا ۸ دقیقه) — صبر کن…"
-  npm install better-sqlite3 --build-from-source --no-audit --no-fund 2>&1 | tail -4
-  if node -e "require('better-sqlite3')" 2>/dev/null; then ok "آماده شد"; else
-    echo "❌ کامپایل نشد. این را بزن و نتیجه را بفرست:"
-    echo "   npm install better-sqlite3 --build-from-source --verbose 2>&1 | tail -40"
+  warn "نصب پکیج‌ها…"
+  npm install --omit=optional --no-audit --no-fund 2>&1 | tail -4
+  if node -e "require('./lib/sqlite')" 2>/dev/null; then ok "آماده شد"; else
+    echo "❌ مشکل دیتابیس — این را بزن و نتیجه را بفرست:"
+    node -e "require('./lib/sqlite')" 2>&1 | tail -12
     exit 1
   fi
 fi

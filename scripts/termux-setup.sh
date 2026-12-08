@@ -35,9 +35,9 @@ c "۰/۶ آماده‌سازی Termux"
 yes | pkg update -y >/dev/null 2>&1 || true
 yes | pkg upgrade -y >/dev/null 2>&1 || true
 
-c "۱/۶ نصب Node.js و ابزارهای لازم (۲-۵ دقیقه)"
-pkg install -y nodejs-lts git python clang make openssl curl unzip >/dev/null 2>&1 || \
-  pkg install -y node git python clang make openssl curl unzip
+c "۱/۶ نصب Node.js (۲-۵ دقیقه)"
+pkg install -y nodejs git openssl curl unzip >/dev/null 2>&1 || \
+  pkg install -y node git curl unzip
 ok "Node: $(node -v 2>/dev/null || echo 'نصب نشد')"
 
 c "۲/۶ گرفتن کد پروژه"
@@ -69,13 +69,13 @@ else
   ok ".env از قبل بود"
 fi
 
-c "۴/۶ نصب پکیج‌ها (۳-۸ دقیقه، صبر کن)"
-npm install --no-audit --no-fund 2>&1 | tail -5
-if node -e "require('better-sqlite3')" 2>/dev/null; then
-  ok "better-sqlite3 آماده است"
+c "۴/۶ نصب پکیج‌ها (۲-۴ دقیقه، صبر کن)"
+npm install --omit=optional --no-audit --no-fund 2>&1 | tail -4
+if node -e "require('./lib/sqlite')" 2>/dev/null; then
+  ok "دیتابیس آماده است ($(node -e "console.log(require('./lib/sqlite').engine)"))"
 else
-  warn "کامپایل دستی better-sqlite3…"
-  npm rebuild better-sqlite3 --build-from-source 2>&1 | tail -3
+  warn "مشکل در دیتابیس — این را بزن و نتیجه را بفرست:"
+  node -e "require('./lib/sqlite')"
 fi
 
 c "۵/۶ روشن کردن سرور"

@@ -1,18 +1,15 @@
-# پیام‌رسان — ایمیج آماده برای هر پلتفرم ابری (Koyeb / Hugging Face / Fly / VPS)
-FROM node:20-slim AS base
-
-# ابزارهای لازم برای بهتر-sqlite3 (در صورت نبود prebuild)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 make g++ ca-certificates curl \
- && rm -rf /var/lib/apt/lists/*
+# پیام‌رسان — ایمیج آماده برای هر پلتفرم ابری (Koyeb / Render / Fly / VPS)
+FROM node:22-slim
 
 WORKDIR /app
 
-# نصب وابستگی‌ها (کش بهتر)
-COPY package.json package-lock.json* ./
-RUN npm install --omit=dev --no-audit --no-fund
+# فقط ابزارهای سبک — نیازی به کامپایل نیست (از node:sqlite داخلی استفاده می‌شود)
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+ && rm -rf /var/lib/apt/lists/*
 
-# کد برنامه
+COPY package.json package-lock.json* ./
+RUN npm install --omit=dev --omit=optional --no-audit --no-fund
+
 COPY . .
 
 ENV NODE_ENV=production \

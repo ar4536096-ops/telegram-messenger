@@ -8,7 +8,7 @@ services:
     runtime: node
     plan: free
     region: frankfurt
-    buildCommand: npm install
+    buildCommand: npm install --omit=dev --omit=optional
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true
