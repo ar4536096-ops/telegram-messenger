@@ -652,3 +652,14 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`📱 Mini App: http://localhost:${PORT}`);
   console.log(`🤖 Bot Token: ${process.env.BOT_TOKEN ? 'Set' : 'Not set'}`);
 });
+
+// اجرای بات داخل همان سرویس (برای Render/Railway که فقط یک سرویس رایگان دارند)
+// با RUN_BOT=false می‌توان خاموشش کرد
+if (process.env.BOT_TOKEN && process.env.RUN_BOT !== 'false') {
+  try {
+    require('./bot.js');
+    console.log('🤖 Bot started inside server process');
+  } catch (e) {
+    console.error('⚠️ Bot failed to start:', e.message);
+  }
+}

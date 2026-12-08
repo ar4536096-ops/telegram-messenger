@@ -113,6 +113,7 @@ tunnel_healthy(){
 
 # ── بات ──
 start_bot(){
+  if [ "$BOT_EXTERNAL" = "0" ]; then return; fi
   if grep -q "^BOT_TOKEN=." .env 2>/dev/null; then
     log "▶️ بات…"
     node bot.js >> "$BOT_LOG" 2>&1 &
@@ -120,6 +121,8 @@ start_bot(){
   fi
 }
 bot_alive(){ [ -f logs/bot.pid ] && kill -0 "$(cat logs/bot.pid)" 2>/dev/null; }
+# اگر سرور خودش بات را اجرا می‌کند (RUN_BOT داخلی)، بات جدا لازم نیست
+BOT_EXTERNAL=$([ "$RUN_BOT" = "server" ] && echo 0 || echo 1)
 
 # ── شروع ──
 log "🛡️ Supervisor started"

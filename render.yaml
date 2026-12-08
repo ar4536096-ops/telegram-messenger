@@ -1,19 +1,35 @@
-# Render Blueprint - Auto-deploy for Telegram Messenger
+# ════════════════════════════════════════════════
+#  Render Blueprint — دیپلوی یک‌کلیکی پیام‌رسان
+#  سرور + بات هر دو در یک سرویس اجرا می‌شوند
+# ════════════════════════════════════════════════
 services:
   - type: web
     name: telegram-messenger
     runtime: node
     plan: free
+    region: frankfurt
     buildCommand: npm install
     startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 10000
       - key: ADMIN_CODE
         value: Topjjj
-      - key: BOT_TOKEN
-        sync: false  # Set in Render Dashboard
+      - key: RUN_BOT
+        value: "true"          # بات داخل همان سرویس اجرا می‌شود
       - key: JWT_SECRET
         generateValue: true
+      # ⚠️ این‌ها را در داشبورد Render خودت پر کن
+      - key: BOT_TOKEN
+        sync: false
+      - key: PORT
+        value: "10000"
+      # برای دیسک دائمی (پلن Starter): این دو را فعال کن
+      # - key: DB_PATH
+      #   value: /var/data/data.db
+    # disk:
+    #   name: data
+    #   mountPath: /var/data
+    #   sizeGB: 1
