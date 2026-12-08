@@ -16,12 +16,26 @@ cd "$APP_DIR" 2>/dev/null || { echo "❌ پوشه پروژه نیست — اول
 termux-wake-lock 2>/dev/null || true
 
 # ── ۱.۵ بروزرسانی کد ──
-c "۰/۴ بروزرسانی کد پروژه"
-if [ -d .git ]; then
-  git pull --quiet 2>&1 | tail -2 && ok "کد بروز شد ($(git rev-parse --short HEAD))"
-else
-  warn "این پوشه ریپوی گیت نیست"
+# ⚠️ مهم: بعد از git pull خودمان را دوباره اجرا می‌کنیم،
+# وگرنه bash نسخه قدیمی فایل را ادامه می‌دهد (فایل وسط اجرا عوض می‌شود)
+if [ "${1:-}" != "--no-pull" ]; then
+  c "۰/۴ بروزرسانی کد پروژه"
+  BEFORE=$(git rev-parse --short HEAD 2>/dev/null || echo none)
+  if [ -d .git ]; then
+    git pull --quiet >/dev/null 2>&1 || true
+    AFTER=$(git rev-parse --short HEAD 2>/dev/null || echo none)
+    ok "کد: $AFTER"
+    if [ "$BEFORE" != "$AFTER" ]; then
+      echo "↻ اجرای مجدد با کد جدید…"
+      exec bash "$0" --no-pull
+    fi
+  else
+    warn "این پوشه ریپوی گیت نیست"
+  fi
 fi
+
+# پاک‌سازی فایل/پوشه خراب قبلی
+[ -d "$HOME/cloudflared" ] && rm -rf "$HOME/cloudflared"
 
 # ── ۲. بررسی نصب پکیج‌ها ──
 c "۱/۴ بررسی نصب پکیج‌ها"
