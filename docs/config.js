@@ -4,7 +4,7 @@
 // ▸ اولین آدرسی که پاسخ دهد استفاده می‌شود (فallback خودکار)
 
 window.BACKEND_URLS = [
-  'https://establishing-quite-bonus-unable.trycloudflare.com'
+  'https://mag-publicity-patients-angle.trycloudflare.com'
 ];
 
 // بعد از دیپلوی روی Render، آدرس خودت را اول لیست اضافه کن:
