@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>پیام‌رسان</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- Loading -->
+  <div id="loading" class="screen active">
+    <div class="loader">
+      <div class="loader-icon">💬</div>
+      <div class="loader-text">در حال بارگذاری...</div>
+      <div class="loader-bar"><div class="loader-progress"></div></div>
+    </div>
+  </div>
+
+  <!-- Onboarding -->
+  <div id="onboarding" class="screen">
+    <div class="onboarding-container">
+      <div class="onboarding-header">
+        <div class="logo">💬</div>
+        <h1>پیام‌رسان</h1>
+        <p>به پیام‌رسان حرفه‌ای خوش آمدید</p>
+      </div>
+      
+      <div class="onboarding-form">
+        <div class="avatar-upload" id="avatarUpload">
+          <img id="avatarPreview" src="" alt="" style="display:none">
+          <div id="avatarPlaceholder" class="avatar-placeholder">
+            <span>📷</span>
+            <small>افزودن عکس</small>
+          </div>
+          <input type="file" id="photoInput" accept="image/*" style="display:none">
+        </div>
+        <button class="btn btn-ghost btn-sm" id="skipPhotoBtn">رد کردن عکس</button>
+
+        <div class="input-group">
+          <label>آیدی تلگرام *</label>
+          <input type="text" id="telegramIdInput" placeholder="مثال: 123456789" inputmode="numeric">
+        </div>
+
+        <div class="input-group">
+          <label>نام شما *</label>
+          <input type="text" id="nameInput" placeholder="نام نمایشی">
+        </div>
+
+        <div class="input-group">
+          <label>کد دعوت (اختیاری)</label>
+          <input type="text" id="referralInput" placeholder="کد دعوت دوست">
+        </div>
+
+        <button class="btn btn-primary btn-large" id="registerBtn">ساخت حساب ✨</button>
+        <p class="hint">با ساخت حساب، قوانین را می‌پذیرید</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="mainApp" class="screen">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="header-user" id="headerUser">
+          <img id="headerAvatar" src="" alt="">
+          <div class="header-info">
+            <span id="headerName">کاربر</span>
+            <span id="headerStatus" class="status">آنلاین</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="searchBtn">🔍</button>
+          <button class="icon-btn" id="newChatBtn">✏️</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div id="searchBar" class="search-bar" style="display:none">
+      <input type="text" id="searchInput" placeholder="جستجو در کاربران، گروه‌ها...">
+      <button class="btn btn-ghost" id="closeSearch">بستن</button>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+
+    <!-- Pages -->
+    <main class="pages">
+      <!-- Account Page -->
+      <section id="page-account" class="page active">
+        <div class="profile-card">
+          <div class="profile-cover"></div>
+          <div class="profile-avatar-wrap">
+            <img id="profileAvatar" src="" alt="">
+            <button class="edit-avatar-btn" id="editAvatarBtn">📷</button>
+          </div>
+          <h2 id="profileName">نام کاربر</h2>
+          <p id="profileId" class="profile-id">@id</p>
+          <p id="profileBio" class="profile-bio">بیوگرافی</p>
+          <div id="profileGifts" class="profile-gifts"></div>
+          <div class="profile-stats">
+            <div class="stat"><span id="statChats">0</span><label>چت</label></div>
+            <div class="stat"><span id="statReferrals">0</span><label>دعوت</label></div>
+            <div class="stat"><span id="statGifts">0</span><label>گیفت</label></div>
+          </div>
+          <div class="referral-box">
+            <label>کد دعوت شما</label>
+            <div class="referral-code">
+              <code id="myReferralCode">------</code>
+              <button class="btn btn-sm" id="copyReferral">کپی</button>
+            </div>
+            <small>برای ساخت چنل ۵ دعوت و برای استوری ۲ دعوت لازم است</small>
+          </div>
+        </div>
+
+        <div class="menu-list">
+          <button class="menu-item" data-action="edit-profile">👤 ویرایش پروفایل <span>›</span></button>
+          <button class="menu-item" data-action="my-gifts">🎁 گیفت‌های من <span>›</span></button>
+          <button class="menu-item" data-action="shop">🛍️ فروشگاه <span>›</span></button>
+          <button class="menu-item" data-action="premium">👑 پریمیوم و تیک آبی <span>›</span></button>
+        </div>
+      </section>
+
+      <!-- Messages Page -->
+      <section id="page-messages" class="page">
+        <div class="chats-header">
+          <h3>پیام‌ها</h3>
+          <div class="chats-actions">
+            <button class="btn btn-sm" id="createGroupBtn">+ گروه</button>
+            <button class="btn btn-sm" id="createChannelBtn">+ چنل</button>
+          </div>
+        </div>
+        <div id="chatList" class="chat-list"></div>
+      </section>
+
+      <!-- Settings Page -->
+      <section id="page-settings" class="page">
+        <h3 class="page-title">تنظیمات</h3>
+        <div class="settings-group">
+          <label class="group-label">پروفایل</label>
+          <button class="menu-item" data-action="edit-name">✏️ ویرایش نام</button>
+          <button class="menu-item" data-action="edit-bio">📝 ویرایش بیوگرافی</button>
+          <button class="menu-item" data-action="change-photo">🖼️ تغییر عکس</button>
+          <button class="menu-item" data-action="delete-photo">🗑️ حذف عکس</button>
+        </div>
+        <div class="settings-group">
+          <label class="group-label">ظاهر</label>
+          <button class="menu-item" data-action="chat-bg">🎨 پس‌زمینه چت</button>
+          <div class="bg-options" id="bgOptions">
+            <button class="bg-option active" data-bg="default">پیش‌فرض</button>
+            <button class="bg-option" data-bg="dark">تیره</button>
+            <button class="bg-option" data-bg="light">روشن</button>
+            <button class="bg-option" data-bg="gradient">گرادیان</button>
+            <button class="bg-option" data-bg="nature">طبیعت</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <label class="group-label">خرید</label>
+          <button class="menu-item" data-action="buy-tick">✅ خرید تیک آبی (0.10 TON)</button>
+          <button class="menu-item" data-action="buy-golden">👑 نام طلایی (0.60 TON)</button>
+          <button class="menu-item" data-action="buy-gift">🎁 خرید گیفت</button>
+        </div>
+        <div class="settings-group danger">
+          <button class="menu-item danger" data-action="delete-account">🗑️ حذف حساب کاربری</button>
+        </div>
+      </section>
+
+      <!-- Explore Page -->
+      <section id="page-explore" class="page">
+        <div class="explore-placeholder">
+          <div class="explore-icon">🧭</div>
+          <h3>اکسپلور</h3>
+          <p>در حال ساخت می باشد دوست عزیز ✨</p>
+          <small>در آپدیت‌های بعدی فعال می‌شود</small>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-page="account"><span class="nav-icon">👤</span><span>حساب</span></button>
+      <button class="nav-item" data-page="messages"><span class="nav-icon">💬</span><span>پیام‌ها</span></button>
+      <button class="nav-item" data-page="settings"><span class="nav-icon">⚙️</span><span>تنظیمات</span></button>
+      <button class="nav-item" data-page="explore"><span class="nav-icon">🧭</span><span>اکسپلور</span></button>
+    </nav>
+  </div>
+
+  <!-- Chat View -->
+  <div id="chatView" class="screen chat-screen">
+    <header class="chat-header">
+      <button class="icon-btn" id="backBtn">‹</button>
+      <div class="chat-header-info" id="chatHeaderInfo">
+        <img id="chatAvatar" src="" alt="">
+        <div>
+          <div id="chatTitle">چت</div>
+          <div id="chatSubtitle" class="chat-subtitle">آنلاین</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="chatMenuBtn">⋮</button>
+    </header>
+
+    <div id="chatMessages" class="chat-messages"></div>
+
+    <div class="chat-input-area">
+      <button class="icon-btn" id="attachBtn">📎</button>
+      <input type="file" id="chatPhotoInput" accept="image/*" style="display:none">
+      <textarea id="messageInput" placeholder="پیام بنویسید..." rows="1"></textarea>
+      <button class="icon-btn" id="pollBtn">📊</button>
+      <button class="send-btn" id="sendBtn">➤</button>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div id="modalOverlay" class="modal-overlay" style="display:none">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" style="display:none"></div>
+
+  <!-- Error Toast -->
+  <div id="errorToast" class="error-toast" style="display:none">
+    <span>⚠️</span>
+    <div>
+      <strong>اتصال قطع شد</strong>
+      <small>لطفاً اینترنت خود را بررسی کنید</small>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
