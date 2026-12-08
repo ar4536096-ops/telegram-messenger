@@ -4,7 +4,7 @@
 // ▸ اولین آدرسی که پاسخ دهد استفاده می‌شود (فallback خودکار)
 
 window.BACKEND_URLS = [
-  'https://action-shuttle-reid-subtle.trycloudflare.com'
+  'https://calculator-points-limousines-usb.trycloudflare.com'
 ];
 
 // بعد از دیپلوی روی Render، آدرس خودت را اول لیست اضافه کن:
