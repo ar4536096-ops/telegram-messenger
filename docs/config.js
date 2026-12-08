@@ -4,7 +4,7 @@
 // ▸ اولین آدرسی که پاسخ دهد استفاده می‌شود (فallback خودکار)
 
 window.BACKEND_URLS = [
-  'https://wires-convertible-moses-substantial.trycloudflare.com'
+  'https://prefix-surveys-political-ellen.trycloudflare.com'
 ];
 
 // بعد از دیپلوی روی Render، آدرس خودت را اول لیست اضافه کن:
