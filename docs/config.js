@@ -1,17 +1,9 @@
-// ⚙️ تنظیمات اتصال به سرور (بک‌اند)
+// ⚙️ آدرس سرور (بک‌اند) پیام‌رسان
 //
-// اگر مینی‌اپ از روی همان سرور (Render/Railway/VPS) باز می‌شود، این مقدار را خالی بگذارید:
-//   // 🔽 آدرس بک‌اند خود را اینجا بگذارید (بدون اسلش آخر)
-// اگر سرور و فرانت روی یک دامنه هستند، خالی بگذارید: ''
-window.BACKEND_URL = 'https://telegram-messenger.onrender.com';
-//
-// اگر فرانت‌اند روی GitHub Pages است و بک‌اند جای دیگری (مثلاً Render)، آدرس بک‌اند را بگذارید:
-//   // 🔽 آدرس بک‌اند خود را اینجا بگذارید (بدون اسلش آخر)
-// اگر سرور و فرانت روی یک دامنه هستند، خالی بگذارید: ''
-window.BACKEND_URL = 'https://telegram-messenger.onrender.com';
-//
-// ⚠️ بدون اسلش آخر بنویسید.
+// ▸ اگر فرانت و بک روی یک دامنه‌اند (مثلاً هر دو روی Render)، خالی بگذارید: ''
+// ▸ اگر فرانت روی GitHub Pages است، آدرس بک‌اند را اینجا بگذارید (بدون اسلش آخر)
 
-// 🔽 آدرس بک‌اند خود را اینجا بگذارید (بدون اسلش آخر)
-// اگر سرور و فرانت روی یک دامنه هستند، خالی بگذارید: ''
-window.BACKEND_URL = 'https://telegram-messenger.onrender.com';
+window.BACKEND_URL = 'https://christina-although-affiliated-directors.trycloudflare.com';
+
+// برای Render بعد از دیپلوی این خط را جایگزین کنید:
+// window.BACKEND_URL = 'https://telegram-messenger.onrender.com';
